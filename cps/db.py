@@ -934,13 +934,15 @@ class CalibreDB:
                     authors_ordered.append(author)
                     ids_remaining.discard(author.id)
                 else:
-                    # This can happen if author_sort has stale data or formatting issues
+                    # author_sort can be edited by hand (e.g. in the books list), so it doesn't have to
+                    # match the authors' own sort values; the author keeps its place from the author list
                     book_id = entry.id if isinstance(entry, Books) else (entry.Books.id if combined else entry.id)
-                    log.warning("Author '{}' of book {} not found in author list, skipping in sort order".format(auth, book_id))
+                    log.debug("Author '{}' of book {} not found in author list, skipping in sort order".format(auth, book_id))
 
             # Add any remaining authors not in sort order
-            for author_id in ids_remaining:
-                authors_ordered.append(authors_by_id[author_id])
+            for author in authors_list:
+                if author.id in ids_remaining:
+                    authors_ordered.append(author)
 
             if list_return:
                 if combined:
